@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
 
-        TextView brand = text("R&K  🌤", 25, WHITE, true);
+        TextView brand = text("Rinku", 25, WHITE, true);
         root.addView(brand);
         TextView subtitle = text("WEATHER • LIVE FORECAST", 11, BLUE, true);
         root.addView(subtitle);
@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
         root.addView(refresh, rp);
         refresh.setOnClickListener(v -> getWeather());
 
-        TextView footer = text("Made with ♥ by R&K", 12, MUTED, false);
+        TextView footer = text("Made with ♥ by Rinku", 12, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
 

@@ -6,7 +6,8 @@
 
     <application
         android:allowBackup="true"
-        android:label="R&amp;K Weather"
+        android:label="Rinku Weather"
+        android:icon="@drawable/ic_weather_logo"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
 
