@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
         addStat(stats, "🌧", "Rain", "-- mm");
 
         LinearLayout forecast = card();
-        forecast.addView(text("7-DAY FORECAST", 16, WHITE, true));
+        forecast.addView(text("16-DAY FORECAST", 16, WHITE, true));
         space(forecast, 10);
         forecastList = forecast;
 
@@ -218,9 +218,10 @@ public class MainActivity extends Activity {
                     + "&longitude=" + lon
                     + "&current=temperature_2m,relative_humidity_2m,"
                     + "apparent_temperature,precipitation,weather_code,"
-                    + "wind_speed_10m"
+            + "wind_speed_10m"
+            + "&hourly=temperature_2m,precipitation_probability,weather_code"
                     + "&daily=weather_code,temperature_2m_max,"
-                    + "temperature_2m_min&timezone=auto&forecast_days=7";
+                    + "temperature_2m_min&timezone=auto&forecast_days=16";
 
                 conn = (HttpURLConnection)new URL(address).openConnection();
                 conn.setConnectTimeout(10000);
@@ -231,6 +232,7 @@ public class MainActivity extends Activity {
 
                 JSONObject now = data.getJSONObject("current");
                 JSONObject daily = data.getJSONObject("daily");
+            JSONObject hourly = data.getJSONObject("hourly");
 
                 int temp = (int)Math.round(now.getDouble("temperature_2m"));
                 int feels = (int)Math.round(now.getDouble("apparent_temperature"));
@@ -243,6 +245,9 @@ public class MainActivity extends Activity {
                 JSONArray min = daily.getJSONArray("temperature_2m_min");
                 JSONArray codes = daily.getJSONArray("weather_code");
                 JSONArray dates = daily.getJSONArray("time");
+            JSONArray hours = hourly.getJSONArray("time");
+            JSONArray hourlyTemps = hourly.getJSONArray("temperature_2m");
+            JSONArray rainChance = hourly.getJSONArray("precipitation_probability");
 
                 runOnUiThread(() -> {
                     temperature.setText(temp + "°");
@@ -285,6 +290,41 @@ public class MainActivity extends Activity {
 
                         forecastList.addView(line);
                     }
+
+        LinearLayout hourlyCard = card();
+        hourlyCard.addView(text("24-HOUR FORECAST", 16, WHITE, true));
+        space(hourlyCard, 12);
+
+        HorizontalScrollView hourlyScroll = new HorizontalScrollView(this);
+        hourlyScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout hourlyRow = new LinearLayout(this);
+        hourlyRow.setOrientation(LinearLayout.HORIZONTAL);
+
+        for (int h = 0; h < Math.min(24, hours.length()); h++) {
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.CENTER);
+            item.setPadding(dp(12), dp(12), dp(12), dp(12));
+            item.setBackground(bg(Color.rgb(35, 48, 65), 14));
+
+            String hourLabel = hours.optString(h);
+            if (hourLabel.length() >= 16)
+                hourLabel = hourLabel.substring(11, 16);
+
+            item.addView(text(hourLabel, 12, MUTED, false));
+            space(item, 8);
+            item.addView(text(Math.round(hourlyTemps.optDouble(h)) + "°", 18, WHITE, true));
+            space(item, 8);
+            item.addView(text(rainChance.optInt(h) + "% rain", 11, BLUE, false));
+
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(90), -2);
+            ip.setMargins(0, 0, dp(8), 0);
+            hourlyRow.addView(item, ip);
+        }
+
+        hourlyScroll.addView(hourlyRow);
+        hourlyCard.addView(hourlyScroll);
+        root.addView(hourlyCard, Math.max(0, root.getChildCount() - 2));
                 });
 
             } catch (Exception e) {

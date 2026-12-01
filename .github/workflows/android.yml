@@ -1,9 +1,9 @@
-name: R&K Weather APK
+name: Build Weather APK
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
   build:
@@ -17,15 +17,13 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Install SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build APK
         run: |
@@ -35,5 +33,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RK-Weather-APK
+          name: Weather-APK
           path: app/build/outputs/apk/debug/*.apk
