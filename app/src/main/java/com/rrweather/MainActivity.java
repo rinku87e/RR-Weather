@@ -291,7 +291,13 @@ public class MainActivity extends Activity {
                         forecastList.addView(line);
                     }
 
-        LinearLayout hourlyCard = card();
+        LinearLayout hourlyCard = new LinearLayout(this);
+        hourlyCard.setOrientation(LinearLayout.VERTICAL);
+        hourlyCard.setPadding(dp(18), dp(16), dp(18), dp(16));
+        hourlyCard.setBackground(bg(Color.rgb(20, 32, 52), 20));
+        LinearLayout.LayoutParams hourlyParams =
+            new LinearLayout.LayoutParams(-1, -2);
+        hourlyParams.setMargins(0, dp(10), 0, dp(10));
         hourlyCard.addView(text("24-HOUR FORECAST", 16, WHITE, true));
         space(hourlyCard, 12);
 
